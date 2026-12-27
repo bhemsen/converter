@@ -327,7 +327,10 @@ def _rename_sidecars(slots: list[_Slot], notes: dict[int, str]) -> list[_Slot]:
     """
     renamed: list[_Slot] = []
     for slot in slots:
-        error = _rename_with_retry(slot.partial, slot.path)
+        try:
+            error = _rename_with_retry(slot.partial, slot.path)
+        except OSError as exc:
+            error = str(exc)
         if error is not None:
             _delete_partial(slot.partial)
             notes[slot.stream] = (

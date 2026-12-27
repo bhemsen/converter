@@ -2213,15 +2213,25 @@ class TestSidecarStep:
 
         assert result.notes[0] == "subtitle stream 2 (subrip) not written as a sidecar: exit code 3"
 
+    @pytest.mark.parametrize(
+        ("error", "reason"),
+        [
+            (
+                PermissionError("locked"),
+                "could not replace the existing output; it appears locked: locked",
+            ),
+            (FileNotFoundError("missing partial"), "missing partial"),
+        ],
+    )
     def test_a_single_rename_failure_drops_only_that_sidecar(
-        self, tmp_path, sidecar_ffmpeg, monkeypatch
+        self, tmp_path, sidecar_ffmpeg, monkeypatch, error, reason
     ):
         task = self._task(tmp_path)
         real_replace = Path.replace
 
         def replace(self, target):
             if Path(target).name == "clip.und.vtt":
-                raise PermissionError("locked")
+                raise error
             return real_replace(self, target)
 
         monkeypatch.setattr(Path, "replace", replace)
@@ -2231,9 +2241,10 @@ class TestSidecarStep:
         assert result.outcome is Outcome.CONVERTED
         assert [s.path.name for s in result.sidecars] == ["clip.eng.vtt", "clip.eng.2.vtt"]
         assert result.notes == (
-            "subtitle stream 3 (ass) not written: could not rename clip.und.vtt into place: "
-            "could not replace the existing output; it appears locked: locked",
+            "subtitle stream 3 (ass) not written: "
+            f"could not rename clip.und.vtt into place: {reason}",
         )
+        assert task.dst.exists()
         assert sidecar_names(task) == ["clip.eng.2.vtt", "clip.eng.vtt"]
         assert leftover_partials(task) == []
 
