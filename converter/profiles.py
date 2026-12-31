@@ -1837,31 +1837,31 @@ WEB = Profile(
     ),
 )
 
+#: Keep the declarations available before the name lookup collapses duplicates.
+_DECLARED_PROFILES: tuple[Profile, ...] = (
+    MP4,
+    WEB,
+    WAV,
+    MKV,
+    MOV,
+    MP3,
+    FLAC,
+    WEBM,
+    M4A,
+    OGG,
+    OPUS,
+    PNG,
+    JPG,
+    TIFF,
+    BMP,
+    GIF,
+    WEBP,
+    AVIF,
+)
+
 #: Target name -> profile. Built from each profile's own ``name`` rather than
 #: repeating it as a literal key, so the two can never drift apart.
-PROFILES: dict[str, Profile] = {
-    profile.name: profile
-    for profile in (
-        MP4,
-        WEB,
-        WAV,
-        MKV,
-        MOV,
-        MP3,
-        FLAC,
-        WEBM,
-        M4A,
-        OGG,
-        OPUS,
-        PNG,
-        JPG,
-        TIFF,
-        BMP,
-        GIF,
-        WEBP,
-        AVIF,
-    )
-}
+PROFILES: dict[str, Profile] = {profile.name: profile for profile in _DECLARED_PROFILES}
 
 #: The curated set of suffixes discovery walks (`docs/design/source-selection.md`):
 #: a file is a candidate only if its suffix is in this set, never discovered from

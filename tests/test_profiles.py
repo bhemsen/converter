@@ -1984,23 +1984,13 @@ class TestMuxerField:
 
 
 class TestRegistryTargetCoherence:
-    """Target-suffix coherence across the whole registry (issue #30).
-
-    `TestRegistryStructuralInvariants` above already pins that every target
-    suffix is a curated source suffix; this class pins the direction that
-    check cannot: that no two profiles claim the *same* suffix. A duplicate
-    registry *name* is not this class's concern -- `PROFILES` is built as
-    ``{profile.name: profile for profile in (...)}``, so a name collision
-    would silently drop one profile from the dict entirely rather than leave
-    both reachable for a test parametrized over ``PROFILES.values()`` to
-    compare; `TestRegistry.test_keys_are_each_profile_s_own_name`'s full
-    dict-literal equality is what would actually notice a missing profile.
-    """
+    """Unique target names and compatible shared suffixes (issues #30 and #170)."""
 
     def test_names_are_unique(self):
-        names = [profile.name for profile in PROFILES.values()]
+        # A repeated name silently overwrites an entry when building PROFILES.
+        names = [profile.name for profile in profiles._DECLARED_PROFILES]
 
-        assert len(names) == len(set(names))
+        assert len(names) == len(PROFILES), f"Duplicate profile name in {names}"
 
     def test_a_shared_target_suffix_is_only_allowed_between_profiles_sharing_a_muxer(self):
         """Narrowed from "no two profiles share a suffix" (issue #30) by
